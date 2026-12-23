@@ -144,13 +144,17 @@ export function SatelliteOverlay({ selected, index, total, onClose, onStep }: Sa
       <nav className="planet-zoom-bottom" aria-label="Navigate satellites">
         <button type="button" onClick={() => onStep(-1)}>
           <ArrowLeft size={14} aria-hidden="true" />
-          <span>Previous Satellite</span>
+          <span>
+            Previous<span className="zoom-nav-word"> Satellite</span>
+          </span>
         </button>
         <span className="planet-zoom-counter">
           {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
         <button type="button" onClick={() => onStep(1)}>
-          <span>Next Satellite</span>
+          <span>
+            Next<span className="zoom-nav-word"> Satellite</span>
+          </span>
           <ArrowRight size={14} aria-hidden="true" />
         </button>
       </nav>

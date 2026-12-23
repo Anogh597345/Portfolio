@@ -73,25 +73,27 @@ export const POSES_DESKTOP: Pose[] = [
   { pos: skill(0, 0.2, 13.2), look: skill(0, 0, 0), fov: 46 },
 ]
 
-/** Narrow screens: the world sits above the bottom content sheet. */
+/** Narrow portrait screens (< 768px): horizontally centered, pulled back with wider FOV so scenes fit symmetrically above the lower copy sheet. */
 export const POSES_MOBILE: Pose[] = [
-  { pos: [0, 0.2, 15.5], look: [0, -0.3, 0], fov: 46 },
-  { pos: [0, 16, -57], look: [0, -9.5, -78], fov: 46 },
-  { pos: [0, 24, -96], look: [0, -14, -162], fov: 50 },
-  { pos: earth(0, 1.5, 21.5), look: earth(0, -4.2, 0), fov: 46 },
-  { pos: earth(0, 1.2, 21.0), look: earth(0, -4.0, 0), fov: 46 },
+  { pos: [0, 0.35, 22.0], look: [0, 0.25, -4.5], fov: 62 },
+  { pos: [0, 34, -22], look: [0, -22, -78], fov: 66 },
+  { pos: [0, 32, -76], look: [0, -24, -162], fov: 64 },
+  { pos: earth(0, 1.2, 23.0), look: earth(0, -5.8, 0), fov: 58 },
+  { pos: earth(0, 1.0, 22.6), look: earth(0, -5.6, 0), fov: 58 },
   {
-    pos: earth(-0.18, 0.65, 7.6),
-    look: earth(-0.08, 0.45, 2.5),
-    fov: 48,
+    // Centered oblique view of India sitting cleanly in the upper ~45% of portrait screens.
+    pos: earth(0, 1.15, 11.4),
+    look: earth(0, -0.75, 2.9),
+    fov: 58,
   },
   {
-    pos: [kolkataTarget[0], kolkataTarget[1] + 0.1, kolkataTarget[2] + 6.4],
-    look: [kolkataTarget[0], kolkataTarget[1] - 2.2, kolkataTarget[2]],
-    fov: 46,
+    // Rooted in Kolkata: glowing beacon centered in the upper ~45% above the mobile copy.
+    pos: [kolkataTarget[0], kolkataTarget[1] + 0.15, kolkataTarget[2] + 7.4],
+    look: [kolkataTarget[0], kolkataTarget[1] - 2.35, kolkataTarget[2]],
+    fov: 56,
   },
-  { pos: skill(0, 0.25, 24), look: skill(0, 0, 0), fov: 50 },
-  { pos: skill(0, 0.15, 16), look: skill(0, 0, 0), fov: 48 },
+  { pos: skill(0, 0.25, 25.0), look: skill(0, 0, 0), fov: 56 },
+  { pos: skill(0, 0.15, 18.0), look: skill(0, 0, 0), fov: 54 },
 ]
 
 /** Extra vertical arc during camera transitions (including orbital arc across Earth sunset terminator). */

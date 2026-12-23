@@ -27,6 +27,7 @@ export function CameraRig() {
   const lastWhiteout = useRef('')
   const lastCopy = useRef('')
   const lastFlashOrigin = useRef('')
+  const lastScrollProgress = useRef('')
   const tmpFlash = useRef(new Vector3())
   const lastProgress = useRef(0)
   const lastFlashMs = useRef(0)
@@ -61,6 +62,12 @@ export function CameraRig() {
     const reduced = journeyState.reducedMotion
     const followRate = reduced ? 18 : 4.4
     journeyState.progress = MathUtils.damp(journeyState.progress, target, followRate, dt)
+
+    const scrollProgStr = (clamp(journeyState.progress / LAST_STATION, 0, 1)).toFixed(3)
+    if (scrollProgStr !== lastScrollProgress.current) {
+      lastScrollProgress.current = scrollProgStr
+      document.documentElement.style.setProperty('--scroll-progress', scrollProgStr)
+    }
 
     // Update root CSS variables only when rounded values actually change, preventing
     // per-frame full-page style recalc (restores silky 60 FPS on Earth/Skills acts).
@@ -121,7 +128,7 @@ export function CameraRig() {
     journeyState.parallaxX = MathUtils.damp(journeyState.parallaxX, reduced ? 0 : journeyState.pointerX, 2.2, dt)
     journeyState.parallaxY = MathUtils.damp(journeyState.parallaxY, reduced ? 0 : journeyState.pointerY, 2.2, dt)
 
-    const mobile = size.width <= 860
+    const mobile = size.width < 768
     const pose = samplePose(journeyState.progress, mobile)
     const focused = journeyState.focusedPlanetId ? journeyState.planetPositions[journeyState.focusedPlanetId] : null
     const focusedSat = journeyState.focusedSatelliteId ? journeyState.satellitePositions[journeyState.focusedSatelliteId] : null
@@ -146,19 +153,19 @@ export function CameraRig() {
 
     if (journeyState.bootMode) {
       // Frame the orbital horizon sunrise: planet limb across the lower third, sky above for credits.
-      desiredPos.current.set(px * 0.28, 0.5 - py * 0.18, mobile ? 16.5 : 9.8)
+      desiredPos.current.set(px * 0.28, 0.5 - py * 0.18, mobile ? 16.8 : 9.8)
       desiredLook.current.set(0, -0.45, 0)
-      targetFov = mobile ? 50 : 42
+      targetFov = mobile ? 54 : 42
     } else if (journeyState.punchThrough > 0 && journeyState.punchThrough < 0.72) {
       // Pitch the camera forward over the sunlit horizon directly into Act 01 (The Multiverse).
       const k = smoothstep(0, 0.72, journeyState.punchThrough)
       desiredPos.current.set(
         MathUtils.lerp(0, 0.0, k),
         MathUtils.lerp(0.5, 1.35, k),
-        MathUtils.lerp(mobile ? 16.5 : 9.8, mobile ? 3.6 : 2.4, k),
+        MathUtils.lerp(mobile ? 16.8 : 9.8, mobile ? 4.4 : 2.4, k),
       )
       desiredLook.current.set(0, MathUtils.lerp(-0.45, 0.12, k), MathUtils.lerp(0, -7, k))
-      targetFov = (mobile ? 50 : 42) + Math.sin(k * Math.PI) * 14
+      targetFov = (mobile ? 54 : 42) + Math.sin(k * Math.PI) * 14
     } else if (focusedSat) {
       // Cinematic Low Earth Orbit camera right beside the satellite with Earth's curved horizon behind it.
       tmpPlanet.current.set(focusedSat.x, focusedSat.y, focusedSat.z)
@@ -170,18 +177,18 @@ export function CameraRig() {
       const r = focusedSat.radius
       desiredPos.current
         .copy(tmpPlanet.current)
-        .addScaledVector(tmpSunDir.current, r * (mobile ? 9.0 : 4.0))
-        .addScaledVector(tmpRight.current, r * (mobile ? 0.2 + driftX * 0.5 : 1.7 + driftX * 2.2))
-        .addScaledVector(WORLD_UP, r * (mobile ? 0.3 + driftY * 0.4 : 0.55 + driftY * 1.8))
+        .addScaledVector(tmpSunDir.current, r * (mobile ? 10.6 : 4.0))
+        .addScaledVector(tmpRight.current, r * (mobile ? driftX * 0.45 : 1.7 + driftX * 2.2))
+        .addScaledVector(WORLD_UP, r * (mobile ? 0.35 + driftY * 0.35 : 0.55 + driftY * 1.8))
       if (mobile) {
-        // Portrait screen: keep the craft centered horizontally and clear above the mobile copy block.
-        desiredLook.current.copy(tmpPlanet.current).addScaledVector(WORLD_UP, -r * 1.75)
+        // Portrait screen: keep the craft centered horizontally and clear above the bottom sheet.
+        desiredLook.current.copy(tmpPlanet.current).addScaledVector(WORLD_UP, -r * 2.25)
       } else {
         const viewFwd = tmpSunDir.current.copy(tmpPlanet.current).sub(desiredPos.current).normalize()
         const screenRight = viewFwd.cross(WORLD_UP).normalize()
         desiredLook.current.copy(tmpPlanet.current).addScaledVector(screenRight, -r * 0.72)
       }
-      targetFov = mobile ? 48 : 42
+      targetFov = mobile ? 54 : 42
     } else if (focused) {
       // Lock onto the live orbiting planet and frame its sunlit crescent terminator.
       tmpPlanet.current.set(focused.x, focused.y, focused.z)
@@ -198,16 +205,16 @@ export function CameraRig() {
         .addScaledVector(WORLD_UP, 0.14 + gentleElev)
         .normalize()
 
-      const dist = focused.radius * (focused.hasRing ? (mobile ? 6.2 : 5.15) : (mobile ? 4.9 : 3.55))
+      const dist = focused.radius * (focused.hasRing ? (mobile ? 7.4 : 5.15) : (mobile ? 5.8 : 3.55))
       desiredPos.current.copy(tmpPlanet.current).addScaledVector(tmpViewDir.current, dist)
       if (mobile) {
-        desiredLook.current.copy(tmpPlanet.current).addScaledVector(WORLD_UP, -focused.radius * 0.85)
+        desiredLook.current.copy(tmpPlanet.current).addScaledVector(WORLD_UP, -focused.radius * 1.42)
       } else {
         const viewFwd = tmpSunDir.current.copy(tmpPlanet.current).sub(desiredPos.current).normalize()
         const screenRight = viewFwd.cross(WORLD_UP).normalize()
         desiredLook.current.copy(tmpPlanet.current).addScaledVector(screenRight, -focused.radius * 0.68)
       }
-      targetFov = mobile ? 46 : 40
+      targetFov = mobile ? 54 : 40
     } else if (focusedCity) {
       // Smoothly rotate & lock the oblique LEO satellite pass onto the selected Indian city.
       const local = latLonFacing(focusedCity.lat, focusedCity.lng, EARTH_RADIUS)
@@ -216,9 +223,9 @@ export function CameraRig() {
       const cz = EARTH_CENTER.z + local.z
       const drift = mobile ? 0.08 : 0.14
       if (mobile) {
-        desiredPos.current.set(cx + px * drift, cy - 0.58 - py * 0.08, cz + 3.45)
-        desiredLook.current.set(cx, cy - 0.18, cz - 0.25)
-        targetFov = 46
+        desiredPos.current.set(cx + px * drift, cy - 0.15 - py * 0.08, cz + 4.4)
+        desiredLook.current.set(cx, cy - 0.68, cz - 0.25)
+        targetFov = 54
       } else {
         // Frame every selected Indian city squarely in the right-center unobstructed viewport.
         desiredPos.current.set(cx - 0.10 + px * drift, cy - 0.32 - py * 0.1, cz + 2.55)

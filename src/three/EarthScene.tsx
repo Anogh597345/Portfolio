@@ -514,7 +514,7 @@ function DayConstellation({
   })
 
   return (
-    <group scale={[narrow ? 0.56 : 1, narrow ? 0.78 : 1, 1]}>
+    <group scale={narrow ? 0.9 : 1}>
       {orbitRings.map((ring, idx) => (
         <mesh key={idx} rotation={ring.tilt}>
           <ringGeometry args={[ring.r - 0.008, ring.r + 0.008, 160]} />
@@ -560,7 +560,7 @@ function NightConstellation({
   }, [])
 
   return (
-    <group scale={[narrow ? 0.56 : 1, narrow ? 0.78 : 1, 1]}>
+    <group scale={narrow ? 0.9 : 1}>
       <lineSegments geometry={connections}>
         <lineBasicMaterial color="#7dd3fc" transparent opacity={0.22} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
       </lineSegments>

@@ -172,13 +172,17 @@ export function PlanetOverlay({ project, repoMeta, index, total, onClose, onStep
       <nav className="planet-zoom-bottom" aria-label="Navigate planets">
         <button type="button" onClick={() => onStep(-1)}>
           <ArrowLeft size={14} aria-hidden="true" />
-          <span>Previous World</span>
+          <span>
+            Previous<span className="zoom-nav-word"> World</span>
+          </span>
         </button>
         <span className="planet-zoom-counter">
           {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
         <button type="button" onClick={() => onStep(1)}>
-          <span>Next World</span>
+          <span>
+            Next<span className="zoom-nav-word"> World</span>
+          </span>
           <ArrowRight size={14} aria-hidden="true" />
         </button>
       </nav>

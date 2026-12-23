@@ -461,7 +461,7 @@ export function SkillGalaxy() {
 
   return (
     <group position={SKILL_CENTER}>
-      <group ref={spin} scale={narrow ? 0.46 : 1}>
+      <group ref={spin} scale={narrow ? 0.5 : 1}>
         <SkillBlackHole lowPower={lowPower} />
 
         {RINGS.map((ring, ringIndex) => (

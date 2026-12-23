@@ -1,7 +1,7 @@
 import { AdditiveBlending, BackSide, Color, DoubleSide } from 'three'
 import type { Group, ShaderMaterial } from 'three'
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 
 import { FBM3_GLSL, SIMPLEX_3D, UV_VERTEX } from './glsl'
 import { journeyState } from './journeyState'
@@ -372,6 +372,8 @@ function VortexPortal({ portal, lowPower }: { portal: Portal; lowPower: boolean 
 /** Station 0: a deep-space rift with three accretion portals and bokeh light orbs. */
 export function Multiverse() {
   const lowPower = useLowPower()
+  const { size } = useThree()
+  const narrow = size.width < 768
   const glow = useMemo(getGlowTexture, [])
   const orbs = useRef<Group>(null)
 
@@ -425,9 +427,11 @@ export function Multiverse() {
         <spriteMaterial map={glow} color="#4a63b4" transparent opacity={0.12} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
       </sprite>
 
-      {PORTALS.map((portal) => (
-        <VortexPortal key={portal.colorA + portal.colorB} portal={portal} lowPower={lowPower} />
-      ))}
+      <group position={narrow ? [0, 6.2, 0] : [0, 0, 0]} scale={narrow ? 0.5 : 1}>
+        {PORTALS.map((portal) => (
+          <VortexPortal key={portal.colorA + portal.colorB} portal={portal} lowPower={lowPower} />
+        ))}
+      </group>
 
       <group ref={orbs}>
         {orbLayers.map((layer, index) => (

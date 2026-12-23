@@ -72,6 +72,10 @@ export function SiteChrome({ activeStation, muted, onToggleSound, onOpenResume, 
 
   return (
     <>
+      <div className="scroll-progress-bar" aria-hidden="true">
+        <i />
+      </div>
+
       <header className="site-header">
         <button type="button" className="brand" onClick={() => go(0)} aria-label="The Universe of Arunoday — back to the beginning">
           <span className="brand-mark">
